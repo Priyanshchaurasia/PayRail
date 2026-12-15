@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRail · Merchant login</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233b5bdb%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="center-page">
+    <div class="auth-card stack">
+      <div style="text-align:center">
+        <div class="logo" style="font-size:1.6rem">Pay<span>Rail</span></div>
+        <p class="muted">Accept payments. Every rupee accounted for.</p>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button id="tab-login" class="active" type="button">Log in</button>
+          <button id="tab-signup" type="button">Create account</button>
+        </div>
+
+        <form id="login-form" class="stack">
+          <div><label for="login-email">Email</label><input id="login-email" type="email" required autocomplete="email"></div>
+          <div><label for="login-password">Password</label><input id="login-password" type="password" required autocomplete="current-password"></div>
+          <button class="btn block" type="submit">Log in</button>
+        </form>
+
+        <form id="signup-form" class="stack hidden">
+          <div><label for="su-name">Business name</label><input id="su-name" required maxlength="120"></div>
+          <div><label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email"></div>
+          <div><label for="su-password">Password (8+ characters)</label><input id="su-password" type="password" required minlength="8" autocomplete="new-password"></div>
+          <button class="btn block" type="submit">Create account</button>
+        </form>
+
+        <div id="auth-error" class="alert error hidden" style="margin-top:1rem"></div>
+      </div>
+
+      <!-- Shown once after signup: the API key can never be displayed again. -->
+      <div id="key-card" class="card stack hidden">
+        <h2>Save your secret API key</h2>
+        <p class="muted small">This is the only time we can show it. We store only a hash, the same way we store passwords.</p>
+        <div id="api-key" class="secret-box mono"></div>
+        <div class="row">
+          <button id="copy-key" class="btn secondary" type="button">Copy key</button>
+          <a class="btn" href="/dashboard.html">Go to dashboard →</a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

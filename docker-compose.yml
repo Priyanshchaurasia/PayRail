@@ -1,0 +1,18 @@
+# Local PostgreSQL for development and tests.
+# Start:  docker compose up -d     Stop: docker compose down
+services:
+  postgres:
+    image: postgres:16
+    container_name: payrail-db
+    environment:
+      POSTGRES_USER: payrail
+      POSTGRES_PASSWORD: payrail
+      POSTGRES_DB: payrail
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+
+volumes:
+  pgdata:

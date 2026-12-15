@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRail · Checkout</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233b5bdb%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <main class="center-page">
+    <div class="auth-card stack">
+      <div class="card stack" id="checkout-card">
+        <div>
+          <div class="muted small">Paying <strong id="merchant-name">…</strong></div>
+          <div class="amount-big" id="amount">…</div>
+          <div class="muted small" id="description"></div>
+        </div>
+
+        <div id="pay-section" class="stack hidden">
+          <div class="tabs" role="tablist">
+            <button type="button" data-method="CARD" class="active">Card</button>
+            <button type="button" data-method="UPI">UPI</button>
+            <button type="button" data-method="NETBANKING">Netbanking</button>
+          </div>
+
+          <form id="pay-form" class="stack">
+            <div data-for="CARD">
+              <label for="card">Card number</label>
+              <input id="card" inputmode="numeric" autocomplete="off" placeholder="4111 1111 1111 1111">
+              <div class="row" style="margin-top:.6rem">
+                <div class="field"><label for="exp">Expiry</label><input id="exp" placeholder="12/30" autocomplete="off"></div>
+                <div class="field"><label for="cvv">CVV</label><input id="cvv" placeholder="123" autocomplete="off" maxlength="4"></div>
+              </div>
+            </div>
+            <div data-for="UPI" class="hidden">
+              <label for="vpa">UPI ID</label>
+              <input id="vpa" placeholder="name@okbank" autocomplete="off">
+            </div>
+            <div data-for="NETBANKING" class="hidden">
+              <label for="bank">Bank</label>
+              <select id="bank">
+                <option value="HDFC">HDFC Bank</option>
+                <option value="ICIC">ICICI Bank</option>
+                <option value="SBIN">State Bank of India</option>
+                <option value="FAIL">Test bank (always fails)</option>
+              </select>
+            </div>
+            <button class="btn block" type="submit" id="pay-btn">Pay</button>
+          </form>
+          <p class="muted small" style="margin-bottom:0">Pressing Pay sends this to a simulated bank, which approves or declines it.</p>
+          <div id="pay-error" class="alert error hidden"></div>
+        </div>
+
+        <div id="result" class="stack hidden" style="text-align:center"></div>
+      </div>
+
+      <div class="card small hidden" id="behind"></div>
+
+      <details class="card small">
+        <summary><strong>Test mode:</strong> no real money moves</summary>
+        <ul class="muted">
+          <li><code>4111 1111 1111 1111</code> succeeds</li>
+          <li><code>4000 0000 0000 0002</code> is declined</li>
+          <li><code>4000 0000 0000 9995</code> fails with insufficient funds</li>
+          <li>A UPI ID starting with <code>fail</code> is rejected</li>
+        </ul>
+        <p class="muted">The expiry and CVV fields are only for show. They are never sent anywhere.</p>
+      </details>
+      <p class="muted small" style="text-align:center">Secured by Pay<strong>Rail</strong> · test mode</p>
+    </div>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

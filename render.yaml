@@ -1,0 +1,17 @@
+# Render Blueprint: Render reads this file to create the web service from the Dockerfile.
+# The database lives on Neon (free Postgres); paste its details into the env vars below.
+services:
+  - type: web
+    name: payrail
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL        # e.g. jdbc:postgresql://ep-xxx.ap-southeast-1.aws.neon.tech/payrail?sslmode=require
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true

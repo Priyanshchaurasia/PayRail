@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayRail · Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%233b5bdb%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2218%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22 font-weight=%22bold%22%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="/dashboard.html">Pay<span>Rail</span></a>
+    <div class="row" style="align-items:center">
+      <span class="muted small" id="merchant-label"></span>
+      <button class="btn secondary small" id="logout" type="button">Log out</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar">
+      <button data-view="overview" class="active">Overview</button>
+      <button data-view="payments">Payments</button>
+      <button data-view="webhooks">Webhooks</button>
+      <button data-view="routing">Smart routing</button>
+      <button data-view="loadtest">Load test</button>
+      <button data-view="reconciliation">Reconciliation</button>
+      <button data-view="developers">Developers</button>
+      <button data-view="guide">Guide</button>
+    </nav>
+
+    <main class="content">
+      <div id="global-alert" class="alert hidden"></div>
+      <div id="explain" class="card explain hidden" role="status"></div>
+
+      <!-- OVERVIEW -->
+      <section data-panel="overview" class="stack">
+        <h1>Overview</h1>
+        <p class="muted">Your money at a glance. The balance is what PayRail owes you after fees and refunds.</p>
+        <div id="new-here" class="card row hidden" style="justify-content:space-between;align-items:center">
+          <div><h2>New to PayRail?</h2><p class="muted" style="margin:0">The guide walks you through every feature and shows what each button changes.</p></div>
+          <button class="btn" type="button" data-go="guide">Open the guide</button>
+        </div>
+        <div class="grid-3">
+          <div class="card stat"><div class="label">Balance owed to you</div><div class="value" id="stat-balance">…</div></div>
+          <div class="card stat"><div class="label">Captured payments</div><div class="value" id="stat-succeeded">…</div></div>
+          <div class="card stat"><div class="label">Failed payments</div><div class="value" id="stat-failed">…</div></div>
+        </div>
+        <div class="card stack">
+          <h2>Create a test payment</h2>
+          <p class="muted small">This creates a payment the same way your server would through the API, then opens the hosted checkout page. No money moves until the customer pays there.</p>
+          <form id="create-form" class="row">
+            <div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="0.01" value="499" required></div>
+            <div class="field" style="flex:2"><label for="desc">Description</label><input id="desc" value="Test order" maxlength="255"></div>
+            <button class="btn" type="submit">Create &amp; open checkout</button>
+          </form>
+          <p class="small" id="fee-preview" style="min-height:1.5em"></p>
+        </div>
+        <div class="card stack">
+          <h2>Recent payments</h2>
+          <div id="recent-table"></div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section data-panel="payments" class="stack hidden">
+        <div class="row" style="justify-content:space-between">
+          <h1>Payments</h1>
+          <div class="field" style="max-width:220px">
+            <label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option value="">All</option>
+              <option>SUCCEEDED</option><option>FAILED</option><option>CREATED</option>
+              <option>PARTIALLY_REFUNDED</option><option>REFUNDED</option>
+            </select>
+          </div>
+        </div>
+        <p class="muted">Every payment you have created. <strong>Inspect</strong> shows what a payment changed, step by step. <strong>Refund</strong> sends money back to the customer and lowers your balance.</p>
+        <div class="card" id="payments-table"></div>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <span class="muted small" id="page-info"></span>
+          <div class="row">
+            <button class="btn secondary small" id="prev-page" type="button">← Previous</button>
+            <button class="btn secondary small" id="next-page" type="button">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEBHOOKS -->
+      <section data-panel="webhooks" class="stack hidden">
+        <h1>Webhooks</h1>
+        <p class="muted">A webhook is a message PayRail sends to your server when a payment succeeds, fails or is refunded, so your shop knows without asking.</p>
+        <div class="card stack">
+          <h2>Endpoint</h2>
+          <p class="muted small">We POST <code>payment.succeeded</code>, <code>payment.failed</code> and <code>refund.succeeded</code> events here, signed with your webhook secret. Failed deliveries are retried with exponential backoff, up to 8 times.</p>
+          <form id="webhook-form" class="row">
+            <div class="field" style="flex:3"><label for="webhook-url">URL</label><input id="webhook-url" type="url" placeholder="https://your-server.example/payrail/webhooks"></div>
+            <button class="btn" type="submit">Save</button>
+          </form>
+          <div>
+            <label>Signing secret</label>
+            <div class="secret-box mono" id="webhook-secret">…</div>
+          </div>
+        </div>
+        <div class="card stack">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2>Recent events</h2>
+            <button class="btn secondary small" id="refresh-events" type="button">Refresh</button>
+          </div>
+          <div id="events-table"></div>
+        </div>
+      </section>
+
+      <!-- SMART ROUTING -->
+      <section data-panel="routing" class="stack hidden">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h1>Smart routing</h1>
+          <button class="btn secondary small" id="routing-reset" type="button">Reset banks</button>
+        </div>
+        <p class="muted">PayRail sends each payment to the acquiring bank with the best <em>recent</em> success rate (ties go to the faster bank), keeps 10% of traffic exploring the others, and fails over to the next bank on a timeout. A bank that fails 3 times in a row is skipped for 20 seconds (circuit breaker). <strong>Try it:</strong> start a load test, then click <em>Simulate outage</em> on the bank getting the most traffic and watch the chart.</p>
+        <div class="grid-3" id="acquirer-cards"></div>
+        <div class="card stack">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h2>Live traffic by bank <span class="muted small">(last 3 minutes, 5-second buckets)</span></h2>
+            <div class="legend small" id="chart-legend"></div>
+          </div>
+          <div id="routing-chart" class="chart"></div>
+        </div>
+      </section>
+
+      <!-- LOAD TEST -->
+      <section data-panel="loadtest" class="stack hidden">
+        <h1>Load test: prove it</h1>
+        <p class="muted">Fires hundreds of payments at once through the real code, and misbehaves on purpose like real clients do: it retries "create payment" with the same Idempotency-Key at the same moment, double-clicks Pay, and retries refunds. Then it checks the database for the things that must never go wrong.</p>
+        <div class="card stack">
+          <form id="loadtest-form" class="row">
+            <div class="field"><label for="lt-payments">Payments</label><input id="lt-payments" type="number" min="10" max="2000" value="300"></div>
+            <div class="field"><label for="lt-concurrency">In parallel</label><input id="lt-concurrency" type="number" min="1" max="64" value="16"></div>
+            <div class="field"><label for="lt-dup">Retries &amp; double clicks</label>
+              <select id="lt-dup"><option value="0">None</option><option value="0.3" selected>30% of payments</option><option value="0.6">60% of payments</option><option value="1">Every payment</option></select></div>
+            <div class="field"><label for="lt-decline">Declined cards</label>
+              <select id="lt-decline"><option value="0">0%</option><option value="0.1" selected>10%</option><option value="0.3">30%</option></select></div>
+            <div class="field"><label for="lt-refund">Refunds</label>
+              <select id="lt-refund"><option value="0">0%</option><option value="0.2" selected>20%</option><option value="0.5">50%</option></select></div>
+            <button class="btn" type="submit" id="lt-run">Run load test</button>
+          </form>
+          <div id="lt-progress" class="hidden">
+            <div class="progress"><div class="progress-bar" id="lt-bar"></div></div>
+            <div class="muted small" id="lt-progress-text"></div>
+          </div>
+        </div>
+        <div id="lt-result" class="stack hidden"></div>
+      </section>
+
+      <!-- RECONCILIATION -->
+      <section data-panel="reconciliation" class="stack hidden">
+        <h1>Reconciliation</h1>
+        <p class="muted">Checks that the money the bank says it sent matches your payments. It only reports differences; it never changes a payment or your balance.</p>
+        <div class="card stack">
+          <h2>Check a settlement file</h2>
+          <p class="muted small">Upload the bank's settlement CSV (<code>bank_reference,amount</code> in paise) for a day. PayRail compares it with every payment captured that day (UTC) and flags anything that doesn't match.</p>
+          <form id="recon-form" class="row">
+            <div class="field"><label for="recon-date">Settlement date</label><input id="recon-date" type="date" required></div>
+            <div class="field" style="flex:2"><label for="recon-file">CSV file</label><input id="recon-file" type="file" accept=".csv,text/csv" required></div>
+            <button class="btn" type="submit">Reconcile</button>
+          </form>
+          <p class="small">No bank file to hand? <a href="#" id="sample-link">Download a sample file for this date</a>. It deliberately contains one wrong amount, one missing payment and one unknown reference. You need at least 3 successful payments on that date to see all three.</p>
+        </div>
+        <div class="card stack hidden" id="recon-result"></div>
+        <div class="card stack">
+          <h2>Previous runs</h2>
+          <div id="runs-table"></div>
+        </div>
+      </section>
+
+      <!-- DEVELOPERS -->
+      <section data-panel="developers" class="stack hidden">
+        <h1>Developers</h1>
+        <p class="muted">What your own server needs to create payments through the API instead of this dashboard.</p>
+        <div class="card stack">
+          <h2>API key</h2>
+          <p class="muted small">Your full secret key was shown once at signup. We only store its hash, so we can show just the prefix here.</p>
+          <div class="secret-box mono" id="key-prefix">…</div>
+        </div>
+        <div class="card stack">
+          <h2>Create a payment from your server</h2>
+          <pre class="secret-box mono" id="curl-example" style="white-space:pre-wrap"></pre>
+          <p class="muted small">Always send a unique <code>Idempotency-Key</code>, such as your order id. If the request times out, retry with the <em>same</em> key and you will never charge twice.</p>
+        </div>
+      </section>
+
+      <!-- GUIDE -->
+      <section data-panel="guide" class="stack hidden">
+        <h1>Guide</h1>
+        <p class="muted">PayRail sits between a shop, its customers and the banks. You are the shop. Everything here is test mode, so no real money ever moves.</p>
+        <div class="card">
+          <h2>Take the tour</h2>
+          <ol class="tour" id="guide-tour"></ol>
+        </div>
+        <div class="card">
+          <h2>What each button changes</h2>
+          <div class="table-wrap"><table><thead><tr><th>Button</th><th>What it does</th><th>Your balance</th></tr></thead><tbody id="guide-buttons"></tbody></table></div>
+        </div>
+        <div class="card">
+          <h2>What each payment status means</h2>
+          <div class="table-wrap"><table><tbody id="guide-statuses"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Inspect: everything one payment changed -->
+  <div id="trace" class="drawer-backdrop hidden">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="trace-title">
+      <div class="drawer-head">
+        <div><h2 id="trace-title"></h2><div class="small" id="trace-sub"></div></div>
+        <button class="btn secondary small" id="trace-close" type="button">Close</button>
+      </div>
+      <div id="trace-body"></div>
+    </aside>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/routing.js"></script>
+  <script src="/js/guide.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

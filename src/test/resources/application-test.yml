@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/payrail_test}
+    username: ${DB_USER:payrail}
+    password: ${DB_PASSWORD:payrail}
+
+payrail:
+  webhooks:
+    scheduler-enabled: false   # tests call WebhookDispatcher.dispatchDue() themselves
+  routing:
+    exploration-rate: 0     # no random exploration, so tests are deterministic
+    latency-scale: 0        # simulated acquirers answer instantly in tests

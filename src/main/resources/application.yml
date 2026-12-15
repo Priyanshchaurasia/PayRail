@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: payrail
+  datasource:
+    # Defaults match docker-compose.yml; override with env vars when deploying.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payrail}
+    username: ${DB_USER:payrail}
+    password: ${DB_PASSWORD:payrail}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema; Hibernate only checks entities match it
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+payrail:
+  jwt:
+    # Signs dashboard login tokens. Set JWT_SECRET to a long random value in production.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    ttl: PT12H
+  webhooks:
+    scheduler-enabled: true
+    poll-interval: PT2S
+    max-attempts: 8
