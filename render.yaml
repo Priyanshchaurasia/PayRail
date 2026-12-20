@@ -5,6 +5,7 @@ services:
     name: payrail
     runtime: docker
     plan: free
+    region: singapore   # keep the Neon database in the same region
     healthCheckPath: /api/v1/ping   # no database query, so Neon can suspend when idle
     envVars:
       - key: DB_URL        # e.g. jdbc:postgresql://ep-xxx.ap-southeast-1.aws.neon.tech/payrail?sslmode=require
