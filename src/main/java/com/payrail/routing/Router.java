@@ -3,7 +3,7 @@ package com.payrail.routing;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.random.RandomGenerator;
+import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -23,14 +23,13 @@ public class Router {
     private final AcquirerRegistry registry;
     private final HealthTracker health;
     private final double explorationRate;
-    private final RandomGenerator random;
+    private final Random random = new Random();
 
     public Router(AcquirerRegistry registry, HealthTracker health,
                   @Value("${payrail.routing.exploration-rate:0.1}") double explorationRate) {
         this.registry = registry;
         this.health = health;
         this.explorationRate = explorationRate;
-        this.random = RandomGenerator.getDefault();
     }
 
     public List<Acquirer> rank() {

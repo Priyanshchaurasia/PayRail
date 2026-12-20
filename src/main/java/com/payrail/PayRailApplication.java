@@ -7,8 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Entry point. @EnableScheduling turns on @Scheduled jobs, which we use later
- * for webhook retries and reconciliation.
+ * Entry point. @EnableScheduling turns on @Scheduled jobs: the webhook
+ * safety sweep in WebhookScheduler.
  */
 @SpringBootApplication
 @EnableScheduling

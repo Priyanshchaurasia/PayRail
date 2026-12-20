@@ -15,7 +15,7 @@
 | 1:35 | Load test results | "And this is the proof: 600 payments with hundreds of duplicate retries and double clicks, and every money invariant holds: one payment per key, nothing captured twice, ledger balanced." |
 | 1:45 | Webhooks tab (webhook.site open beside it) | "Every event is written to an outbox in the same transaction and delivered with an HMAC signature and exponential-backoff retries." |
 | 1:50 | Reconciliation → sample file → Reconcile | "Every day we compare the bank's settlement file with our captures. Here it caught a ₹1 short settlement, a payment the bank never settled, and money we have no record of." |
-| 2:05 | Terminal: tests passing | "59 tests run against real Postgres in CI, including 10 concurrent retries that must produce exactly one payment." |
+| 2:05 | Terminal: tests passing | "60 tests run against real Postgres in CI, including 10 concurrent retries that must produce exactly one payment." |
 
 ## Resume bullets (pick 3–4)
 
@@ -25,7 +25,7 @@
 - Built **success-rate based routing** across 3 acquirers with explore/exploit, automatic **failover** and a **circuit breaker**; a simulated bank outage shifts traffic to healthy banks within seconds
 - Wrote a **load-testing harness** on Java 21 virtual threads that fires 600 payments with concurrent duplicate retries and checks 7 money invariants; it **caught a real JPA stale-entity race in the ledger**, which I fixed
 - Automated **settlement reconciliation** that detects amount mismatches and payments missing on either side of the bank file
-- Delivered a hosted checkout and merchant dashboard in vanilla JS, **59 tests** on GitHub Actions, containerized with Docker and deployed on Render + Neon
+- Delivered a hosted checkout and merchant dashboard in vanilla JS, **60 tests** on GitHub Actions, containerized with Docker and deployed on Render + Neon
 
 ## 30-second pitch
 

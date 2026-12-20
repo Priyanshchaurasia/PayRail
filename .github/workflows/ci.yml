@@ -31,3 +31,37 @@ jobs:
           cache: maven
       - name: Run tests
         run: chmod +x mvnw && ./mvnw -B test
+
+  # The image runs on a smaller Java than the tests do, so check that it really starts and takes a payment.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: payrail
+          POSTGRES_PASSWORD: payrail
+          POSTGRES_DB: payrail
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U payrail"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t payrail .
+      - name: Start it with free-tier memory
+        run: docker run -d --name payrail --network host --memory=512m payrail
+      - name: Sign up, create a payment and pay it
+        run: |
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors localhost:8080/api/v1/ping
+          json='Content-Type: application/json'
+          key=$(curl -sf -H "$json" -d '{"name":"CI","email":"ci@example.com","password":"ci-only-password"}' localhost:8080/api/v1/auth/signup | jq -r .apiKey)
+          id=$(curl -sf -H "$json" -H "Authorization: Bearer $key" -H 'Idempotency-Key: ci-1' -d '{"amount":49900}' localhost:8080/api/v1/payments | jq -r .id)
+          curl -sf -H "$json" -d '{"method":"CARD","cardNumber":"4111111111111111"}' localhost:8080/api/v1/checkout/$id/pay | tee /dev/stderr | jq -e '.status == "SUCCEEDED" or .status == "FAILED"'
+      - name: App logs
+        if: failure()
+        run: docker logs payrail

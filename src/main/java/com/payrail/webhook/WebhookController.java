@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -33,9 +34,11 @@ public class WebhookController {
     }
 
     private final WebhookEventRepository events;
+    private final ApplicationEventPublisher spring;
 
-    public WebhookController(WebhookEventRepository events) {
+    public WebhookController(WebhookEventRepository events, ApplicationEventPublisher spring) {
         this.events = events;
+        this.spring = spring;
     }
 
     @GetMapping
@@ -57,6 +60,7 @@ public class WebhookController {
             throw new ApiException(HttpStatus.CONFLICT, "ALREADY_DELIVERED", "Event was already delivered");
         }
         event.requeue();
+        spring.publishEvent(new WebhookQueued());
         return EventView.of(event);
     }
 }

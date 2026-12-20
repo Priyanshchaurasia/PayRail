@@ -7,6 +7,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +51,13 @@ public class WebhookDispatcher {
             deliver(event);
         }
         return due.size();
+    }
+
+    /** When the next pending event is due, or empty if there is nothing left to send. */
+    @Transactional(readOnly = true)
+    public Optional<Instant> nextDueAt() {
+        return events.findFirstByStatusOrderByNextAttemptAt(WebhookEvent.Status.PENDING)
+                .map(WebhookEvent::getNextAttemptAt);
     }
 
     private void deliver(WebhookEvent event) {

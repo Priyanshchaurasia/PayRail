@@ -1,6 +1,6 @@
 package com.payrail.routing;
 
-import java.util.random.RandomGenerator;
+import java.util.Random;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -27,7 +27,7 @@ public class AcquirerSimulator {
     public record Result(Outcome outcome, String bankReference, String message, int latencyMs) {
     }
 
-    private final RandomGenerator random = RandomGenerator.getDefault();
+    private final Random random = new Random(); // thread-safe, and in every JRE (RandomGenerator.getDefault() is not)
     private final double latencyScale;
 
     /** latency-scale 0 makes the simulated network instant (used in tests). */

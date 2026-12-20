@@ -6,6 +6,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/payrail}
     username: ${DB_USER:payrail}
     password: ${DB_PASSWORD:payrail}
+    hikari:
+      # Close every connection when idle, so a serverless Postgres (Neon) can suspend.
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
   jpa:
     hibernate:
       ddl-auto: validate   # Flyway owns the schema; Hibernate only checks entities match it
@@ -29,5 +34,5 @@ payrail:
     ttl: PT12H
   webhooks:
     scheduler-enabled: true
-    poll-interval: PT2S
+    sweep-interval: PT6H       # safety net only; events are sent as soon as they are queued
     max-attempts: 8

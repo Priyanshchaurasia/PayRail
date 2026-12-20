@@ -16,7 +16,8 @@ Step 3 adds outgoing webhooks, settlement reconciliation, and the three web page
 | Piece | Idea |
 |-------|------|
 | `WebhookPublisher.publish()` | **Transactional outbox.** The event row is inserted in the *same* DB transaction as the payment or refund, so we never announce something that rolled back, and never lose an event for something that committed. |
-| `WebhookDispatcher.dispatchDue()` | Every 2 seconds (`WebhookScheduler`), picks up due events with `FOR UPDATE SKIP LOCKED`. That lets two app instances share the work without sending the same event twice. |
+| `WebhookDispatcher.dispatchDue()` | Picks up due events with `FOR UPDATE SKIP LOCKED`. That lets two app instances share the work without sending the same event twice. |
+| `WebhookScheduler` | Decides when to run the dispatcher: right after the transaction commits (`@TransactionalEventListener`), when the next retry is due (one in-memory timer), and at startup plus every 6 hours as a safety net. It used to poll every 2 seconds, which would have kept a serverless database awake all month. If the app crashes, the outbox row is still there and the startup run sends it. |
 | `WebhookEvent.markAttemptFailed()` | **Exponential backoff**: retries after 10s, 20s, 40s and so on, capped at 1 hour, and gives up after 8 attempts. The dashboard's "Retry now" button requeues an event by hand. |
 | `WebhookSigner` | Header `PayRail-Signature: t=<time>,v1=HMAC_SHA256(secret, "<time>.<body>")`. The merchant recomputes it to prove the request came from us and wasn't changed. The timestamp stops old requests from being replayed. |
 

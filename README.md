@@ -41,7 +41,7 @@ Payment systems fail in quiet, expensive ways. A timeout makes a merchant retry 
 - Merchant dashboard in plain HTML, CSS and JavaScript
 - **Inspect view**: a step-by-step timeline of everything one payment changed (bank attempts, status, ledger entries, refunds, webhooks), read from the real tables
 - Built-in **Guide** tab: a tour that ticks itself off, plus what each button changes
-- 59 integration and unit tests against real PostgreSQL, plus CI on GitHub Actions
+- 60 integration and unit tests against real PostgreSQL, plus CI on GitHub Actions
 
 ## Architecture
 
@@ -100,7 +100,7 @@ Prerequisites: Java 21+ and Docker Desktop.
 
 ```bash
 docker compose up -d          # PostgreSQL on localhost:5432
-./mvnw test                   # 59 tests  (Windows: .\mvnw.cmd test)
+./mvnw test                   # 60 tests  (Windows: .\mvnw.cmd test)
 ./mvnw spring-boot:run        # http://localhost:8080
 ```
 
@@ -131,7 +131,9 @@ Full endpoint list: [docs/SPEC.md](docs/SPEC.md#6-api-v1).
    - `DB_URL` = `jdbc:postgresql://<neon-host>/<db>?sslmode=require`
    - `DB_USER`, `DB_PASSWORD`
    - `JWT_SECRET` is generated for you
-4. Flyway creates the schema on first start. Render checks `/actuator/health`.
+4. Flyway creates the schema on first start. Render checks `/api/v1/ping`, which doesn't touch the database.
+
+PayRail runs no database queries while idle (webhooks are sent on commit and retries use an in-memory timer, not polling), so a serverless Postgres can suspend even though the app stays up.
 
 ## Project layout
 

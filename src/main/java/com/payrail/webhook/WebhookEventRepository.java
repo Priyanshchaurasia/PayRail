@@ -27,5 +27,7 @@ public interface WebhookEventRepository extends JpaRepository<WebhookEvent, UUID
 
     Page<WebhookEvent> findByMerchantIdOrderByCreatedAtDesc(UUID merchantId, Pageable pageable);
 
+    Optional<WebhookEvent> findFirstByStatusOrderByNextAttemptAt(WebhookEvent.Status status);
+
     Optional<WebhookEvent> findByIdAndMerchantId(UUID id, UUID merchantId);
 }

@@ -9,7 +9,7 @@ Maven reads this to download libraries and build the app.
 - `starter-data-jpa`: Hibernate/JPA for mapping Java classes to tables (used from step 2).
 - `starter-flyway` + `flyway-database-postgresql`: runs the SQL migrations on startup.
 - `starter-validation`: `@NotNull`, `@Positive` and similar checks on request bodies.
-- `starter-actuator`: `/actuator/health`, which the hosting platform uses to check the app is alive.
+- `starter-actuator`: `/actuator/health`, which checks the app and its database. (The hosting platform calls the lighter `/api/v1/ping` instead, so its constant checks don't keep the database awake.)
 
 `mvnw` / `mvnw.cmd` is the **Maven wrapper**. It downloads the right Maven version itself, so you don't need to install Maven.
 
